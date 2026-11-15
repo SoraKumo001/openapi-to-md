@@ -205,7 +205,7 @@ components:
       "multi?: string[][] //minLength: 3 //minItems: 2 //minItems: 1",
     );
     expect(result).toContain(
-      "  objects: {\n    id?: string //format: uuid\n  }[] //minItems: 1",
+      "  objects?: {\n    id?: string //format: uuid\n  }[] //minItems: 1",
     );
     expect(result).toContain(
       "  // item desc\n  withDesc?: string[] //maxLength: 10 //default: foo",
@@ -252,6 +252,60 @@ components:
       ].join("\n"),
     );
     expect(result).toContain("  // List of tags.\n  tags?: string[]");
+  });
+
+  it("should mark optional object, $ref, and object-array properties with ? (issue #13)", async () => {
+    const result = await convertMarkdown(
+      spec(`paths: {}
+components:
+  schemas:
+    Tag:
+      type: object
+      properties:
+        label:
+          type: string
+    Node:
+      type: object
+      properties:
+        next:
+          $ref: '#/components/schemas/Node'
+    Pet:
+      type: object
+      required: [name, requiredOwner]
+      properties:
+        name:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        requiredOwner:
+          type: object
+          properties:
+            id:
+              type: integer
+        owner:
+          type: object
+          properties:
+            id:
+              type: integer
+        primaryTag:
+          $ref: '#/components/schemas/Tag'
+        extraTags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+`),
+    );
+    expect(result).toContain("  name: string\n");
+    expect(result).toContain("  tags?: string[]\n");
+    expect(result).toContain("  requiredOwner: {\n    id?: integer\n  }\n");
+    expect(result).toContain("  owner?: {\n    id?: integer\n  }\n");
+    expect(result).toContain("  primaryTag?: {\n    label?: string\n  }\n");
+    expect(result).toContain("  extraTags?: {\n    label?: string\n  }[]\n");
+    expect(result).toContain(
+      "  next?: {\n    next?: #/components/schemas/Node\n  }\n",
+    );
   });
 });
 

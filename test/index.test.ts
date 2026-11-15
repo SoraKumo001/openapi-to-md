@@ -372,7 +372,7 @@ paths: {}
 `;
     const result = await convertMarkdown(mockYaml);
     expect(result).toContain("Node");
-    expect(result).toContain("child:");
+    expect(result).toContain("child?:");
   });
 
   it("should handle parameters in path item", async () => {
@@ -590,7 +590,7 @@ components:
       );
       const pair = result!.split("### #/components/schemas/Pair")[1];
       expect(pair.match(/v\?: string/g)).toHaveLength(2);
-      expect(result).toContain("next:#/components/schemas/Node");
+      expect(result).toContain("next?: #/components/schemas/Node");
     });
 
     it("should escape pipes in table cells", async () => {

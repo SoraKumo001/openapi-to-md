@@ -277,14 +277,16 @@ const outputObjectBody = (
   let output = "";
   if ("$ref" in apiObject) {
     output +=
-      SP(nowLevel) + (name ? `${name}:` : "") + apiObject["$ref"] + "\n";
+      outputNamePrefix(name, required, nowLevel) + apiObject["$ref"] + "\n";
   } else if (
     apiObject.type === "object" ||
     (!apiObject.type &&
       (apiObject.properties || apiObject.additionalProperties))
   ) {
     output += outputComment(schemas, apiObject, nowLevel);
-    output += name ? SP(nowLevel) + `${name}: {\n` : "{\n";
+    output += name
+      ? outputNamePrefix(name, required, nowLevel) + "{\n"
+      : "{\n";
     if (apiObject.properties) {
       Object.entries(apiObject.properties).forEach(([key, value]) => {
         output += outputObject(
